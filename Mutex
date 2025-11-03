@@ -1,26 +1,23 @@
-#include <iostream>
-#include <thread>
-#include <mutex>
-using namespace std;
+import threading
+lock = threading.Lock()
 
-int count = 0;       // shared resource
-mutex mtx;          
+count = 0 # shared variable
+def target(n):
+    global count
+    # lock.acquire()
+    with lock:
+        for _ in range(n):
+            count += 1
+    # lock.release()
 
-void increment(int times) {
-    for(int i = 0; i < times; i++) {
-        mtx.lock();        
-        count++;           // critical section
-        mtx.unlock();      
-    }
-}
+if __name__ == "__main__":
+    t1 = threading.Thread(target = target,args=(1000000,))
+    t2 = threading.Thread(target = target,args=(1000000,))
 
-int main() {
-    thread t1(increment, 100000);
-    thread t2(increment, 100000);
+    t1.start()
+    t2.start()
 
-    t1.join();
-    t2.join();
+    t1.join()
+    t2.join()
 
-    cout << "Final count = " << count << endl;
-    return 0;
-}
+    print("done count =",count)
